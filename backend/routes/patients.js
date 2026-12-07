@@ -149,16 +149,44 @@ router.post('/', requireAuth, requireRole('principal_admin', 'investigator'), as
       // must_change_password = TRUE : le compte n'était pas marqué comme
       // « à activer », le patient n'était donc jamais invité à définir son
       // propre mot de passe (contrairement aux comptes investigateurs).
+      // ============================================================
+      // Le compte doit être créé, ou l'échec doit être dit
+      // ------------------------------------------------------------
+      // Ici figurait « ON CONFLICT DO NOTHING », sans cible. Cette forme
+      // avale TOUTE violation d'unicité — identifiant, adresse, nom
+      // d'utilisateur — et la requête réussit sans rien insérer. Le patient
+      // était donc créé, l'API répondait « Patient créé », et le compte
+      // n'existait pas. Le patient essayait ensuite de se connecter et
+      // recevait « identifiants invalides » : ni lui ni le soignant ne
+      // pouvaient deviner qu'il n'y avait tout simplement aucun compte.
+      //
+      // Deux dossiers sur vingt-trois se sont retrouvés dans cet état.
+      //
+      // La cible est désormais explicite : seul un identifiant déjà pris est
+      // ignoré — c'est le cas d'une création rejouée, et il est sans danger.
+      // Toute autre collision remonte, et annule la transaction.
       await client.query(
         `INSERT INTO users (id, role, name, email, password_hash, patient_id, created_by,
                             must_change_password)
          VALUES ($1, 'patient', $2, $3, $4, $5, $6, TRUE)
-         ON CONFLICT DO NOTHING`,
+         ON CONFLICT (id) DO NOTHING`,
         [userId,
          (p.civil && p.civil.initials) || p.id,
          patientEmail,
          hash, p.id, req.user.id]
       );
+
+      // Et on vérifie. Une requête qui ne lève pas d'erreur n'a pas forcément
+      // fait ce qu'on lui demandait : c'est précisément ce qui s'est passé.
+      const verif = await client.query(
+        'SELECT id FROM users WHERE patient_id = $1 LIMIT 1', [p.id]
+      );
+      if (!verif.rows.length) {
+        throw new Error(
+          "Le dossier n'a pas été créé : son compte de connexion n'a pas pu l'être. " +
+          "Vérifiez que l'adresse e-mail n'est pas déjà utilisée par un autre compte."
+        );
+      }
       // 4. Notifications obligatoires SF-36 + GPAQ
       // FIX : ces requêtes étaient lancées dans un forEach(async) NON attendu, donc
       // exécutées après la fin de la transaction (client déjà relâché) → erreurs.
