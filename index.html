@@ -36,44 +36,44 @@
   <!-- Repère de version affiché dans la base de données. Il répond d'un
        regard à « cette correction est-elle en ligne ? », question qui nous a
        coûté plusieurs allers-retours. -->
-  <script>window.MARFAN_VERSION = 'v136';</script>
-  <script src="api-client.js?v=phase136-1"></script>
+  <script>window.MARFAN_VERSION = 'v137';</script>
+  <script src="api-client.js?v=phase137-1"></script>
   <!-- Définitions des questionnaires validés (SF-36, GPAQ) + scoring officiel -->
-  <script src="questionnaires-defs.js?v=phase136-1"></script>
+  <script src="questionnaires-defs.js?v=phase137-1"></script>
   <!-- Parseurs d'examens médicaux (CPET XLSX + Onde de pouls CSV) -->
-  <script src="medical-parsers.js?v=phase136-1"></script>
+  <script src="medical-parsers.js?v=phase137-1"></script>
   <!-- Aperçu graphique CPET (v3 : sliders sous chaque graphe, O₂=bleu/CO₂=rouge, plateau rampe, OUES robuste) -->
-  <script src="cpet-graph-preview.js?v=phase136-1"></script>
-  <script src="cpet-analyse.js?v=phase136-1"></script>
+  <script src="cpet-graph-preview.js?v=phase137-1"></script>
+  <script src="cpet-analyse.js?v=phase137-1"></script>
   <!-- Phase 12.1 : Dossier médical structuré (extraction PDF + 8 sections + synthèse) -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-  <script src="pdf-extractor.js?v=phase136-1"></script>
-  <script src="medical-record-ui.js?v=phase136-1"></script>
+  <script src="pdf-extractor.js?v=phase137-1"></script>
+  <script src="medical-record-ui.js?v=phase137-1"></script>
   <!-- Phase 13 : Suivi aortique + Consultations chronologiques -->
-  <script src="aortic-consultations.js?v=phase136-1"></script>
-  <script src="synthese-ui.js?v=phase136-1"></script>
-  <script src="audit-ui.js?v=phase136-1"></script>
-  <script src="entretien-ui.js?v=phase136-1"></script>
-  <script src="activation-ui.js?v=phase136-1"></script>
-  <script src="document-import.js?v=phase136-1"></script>
-  <script src="activite-ui.js?v=phase136-1"></script>
-  <script src="cpet-detail.js?v=phase136-1"></script>
-  <script src="echo-calculs.js?v=phase136-1"></script>
-  <script src="mecanique-aortique.js?v=phase136-1"></script>
-  <script src="projet-etude.js?v=phase136-1"></script>
-  <script src="aide-media.js?v=phase136-1"></script>
-  <script src="installation.js?v=phase136-1"></script>
-  <script src="echo-detail.js?v=phase136-1"></script>
-  <script src="accueil-activite.js?v=phase136-1"></script>
-  <script src="visio-jitsi.js?v=phase136-1"></script>
-  <script src="video-pilotee.js?v=phase136-1"></script>
-  <script src="fiche-apa.js?v=phase136-1"></script>
-  <script src="inactivite.js?v=phase136-1"></script>
-  <script src="bilans-ui.js?v=phase136-1"></script>
-  <script src="etudes-ui.js?v=phase136-1"></script>
-  <script src="ville-hopital.js?v=phase136-1"></script>
-  <script src="qlibres-ui.js?v=phase136-1"></script>
-  <script src="parametres-ui.js?v=phase136-1"></script>
+  <script src="aortic-consultations.js?v=phase137-1"></script>
+  <script src="synthese-ui.js?v=phase137-1"></script>
+  <script src="audit-ui.js?v=phase137-1"></script>
+  <script src="entretien-ui.js?v=phase137-1"></script>
+  <script src="activation-ui.js?v=phase137-1"></script>
+  <script src="document-import.js?v=phase137-1"></script>
+  <script src="activite-ui.js?v=phase137-1"></script>
+  <script src="cpet-detail.js?v=phase137-1"></script>
+  <script src="echo-calculs.js?v=phase137-1"></script>
+  <script src="mecanique-aortique.js?v=phase137-1"></script>
+  <script src="projet-etude.js?v=phase137-1"></script>
+  <script src="aide-media.js?v=phase137-1"></script>
+  <script src="installation.js?v=phase137-1"></script>
+  <script src="echo-detail.js?v=phase137-1"></script>
+  <script src="accueil-activite.js?v=phase137-1"></script>
+  <script src="visio-jitsi.js?v=phase137-1"></script>
+  <script src="video-pilotee.js?v=phase137-1"></script>
+  <script src="fiche-apa.js?v=phase137-1"></script>
+  <script src="inactivite.js?v=phase137-1"></script>
+  <script src="bilans-ui.js?v=phase137-1"></script>
+  <script src="etudes-ui.js?v=phase137-1"></script>
+  <script src="ville-hopital.js?v=phase137-1"></script>
+  <script src="qlibres-ui.js?v=phase137-1"></script>
+  <script src="parametres-ui.js?v=phase137-1"></script>
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -6886,6 +6886,29 @@
     if (tabId === 'qlibres') { try { if (window.QLibresUI) window.QLibresUI.render(); } catch (e) { console.warn('[qlibres] rendu échoué', e); } }
     if (tabId === 'parametres') { try { if (window.ParametresUI) window.ParametresUI.render(); } catch (e) { console.warn('[parametres] rendu échoué', e); } }
     if (tabId === 'creation') {
+      // ----------------------------------------------------------------
+      // « Création fiche patient » doit ouvrir une fiche VIERGE
+      // ----------------------------------------------------------------
+      // Le mode modification survivait au changement d'onglet : après avoir
+      // corrigé un dossier, cliquer sur « Création fiche patient » rouvrait
+      // ce même dossier, pré-rempli, avec le bandeau « Mode modification ».
+      // On croyait créer un patient et on en modifiait un autre — au mieux
+      // on s'en apercevait, au pire on écrasait sa fiche.
+      //
+      // Seule l'action « modifier ce patient » a le droit d'entrer ici en
+      // mode édition ; elle l'annonce par _entreeEnModification, qui est
+      // consommé juste après. Toute autre arrivée repart d'une fiche neuve.
+      if (window._entreeEnModification) {
+        window._entreeEnModification = false;
+      } else if (window._editingPatientId) {
+        window._editingPatientId = null;
+        try { resetCreationForm(); } catch (_) {}
+        const fb = $('creationFeedback'); if (fb) fb.style.display = 'none';
+        // La pastille a déjà été dessinée plus haut, avec l'ancien état :
+        // elle affichait « Modification · MRF-0xx » sur un formulaire qu'on
+        // vient de vider. On la redessine une fois l'état remis à zéro.
+        try { majPastilleCreation(); } catch (_) {}
+      }
       initCreationForm();
       // Le formulaire s'ouvre toujours sur les pièces : c'est de là que part
       // tout le reste du dossier.
@@ -10271,6 +10294,11 @@
     // Avec le drapeau posé d'abord, initCreationForm sait qu'une fiche est en
     // cours d'édition et ne va pas chercher de nouveau code.
     window._editingPatientId = patientId;
+    // Déclare que cette arrivée dans l'onglet est une modification voulue.
+    // switchMainTab remet sinon le formulaire à blanc (voir ci-dessous) :
+    // sans ce drapeau, le correctif de la fiche fantôme effacerait l'édition
+    // au moment même où elle commence.
+    window._entreeEnModification = true;
     if (typeof switchMainTab === 'function') switchMainTab('creation');
     // Pré-remplit tous les champs après un court délai (le temps que l'onglet s'affiche)
     setTimeout(() => {
