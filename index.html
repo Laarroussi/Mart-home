@@ -36,44 +36,44 @@
   <!-- Repère de version affiché dans la base de données. Il répond d'un
        regard à « cette correction est-elle en ligne ? », question qui nous a
        coûté plusieurs allers-retours. -->
-  <script>window.MARFAN_VERSION = 'v139';</script>
-  <script src="api-client.js?v=phase139-1"></script>
+  <script>window.MARFAN_VERSION = 'v140';</script>
+  <script src="api-client.js?v=phase140-1"></script>
   <!-- Définitions des questionnaires validés (SF-36, GPAQ) + scoring officiel -->
-  <script src="questionnaires-defs.js?v=phase139-1"></script>
+  <script src="questionnaires-defs.js?v=phase140-1"></script>
   <!-- Parseurs d'examens médicaux (CPET XLSX + Onde de pouls CSV) -->
-  <script src="medical-parsers.js?v=phase139-1"></script>
+  <script src="medical-parsers.js?v=phase140-1"></script>
   <!-- Aperçu graphique CPET (v3 : sliders sous chaque graphe, O₂=bleu/CO₂=rouge, plateau rampe, OUES robuste) -->
-  <script src="cpet-graph-preview.js?v=phase139-1"></script>
-  <script src="cpet-analyse.js?v=phase139-1"></script>
+  <script src="cpet-graph-preview.js?v=phase140-1"></script>
+  <script src="cpet-analyse.js?v=phase140-1"></script>
   <!-- Phase 12.1 : Dossier médical structuré (extraction PDF + 8 sections + synthèse) -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-  <script src="pdf-extractor.js?v=phase139-1"></script>
-  <script src="medical-record-ui.js?v=phase139-1"></script>
+  <script src="pdf-extractor.js?v=phase140-1"></script>
+  <script src="medical-record-ui.js?v=phase140-1"></script>
   <!-- Phase 13 : Suivi aortique + Consultations chronologiques -->
-  <script src="aortic-consultations.js?v=phase139-1"></script>
-  <script src="synthese-ui.js?v=phase139-1"></script>
-  <script src="audit-ui.js?v=phase139-1"></script>
-  <script src="entretien-ui.js?v=phase139-1"></script>
-  <script src="activation-ui.js?v=phase139-1"></script>
-  <script src="document-import.js?v=phase139-1"></script>
-  <script src="activite-ui.js?v=phase139-1"></script>
-  <script src="cpet-detail.js?v=phase139-1"></script>
-  <script src="echo-calculs.js?v=phase139-1"></script>
-  <script src="mecanique-aortique.js?v=phase139-1"></script>
-  <script src="projet-etude.js?v=phase139-1"></script>
-  <script src="aide-media.js?v=phase139-1"></script>
-  <script src="installation.js?v=phase139-1"></script>
-  <script src="echo-detail.js?v=phase139-1"></script>
-  <script src="accueil-activite.js?v=phase139-1"></script>
-  <script src="visio-jitsi.js?v=phase139-1"></script>
-  <script src="video-pilotee.js?v=phase139-1"></script>
-  <script src="fiche-apa.js?v=phase139-1"></script>
-  <script src="inactivite.js?v=phase139-1"></script>
-  <script src="bilans-ui.js?v=phase139-1"></script>
-  <script src="etudes-ui.js?v=phase139-1"></script>
-  <script src="ville-hopital.js?v=phase139-1"></script>
-  <script src="qlibres-ui.js?v=phase139-1"></script>
-  <script src="parametres-ui.js?v=phase139-1"></script>
+  <script src="aortic-consultations.js?v=phase140-1"></script>
+  <script src="synthese-ui.js?v=phase140-1"></script>
+  <script src="audit-ui.js?v=phase140-1"></script>
+  <script src="entretien-ui.js?v=phase140-1"></script>
+  <script src="activation-ui.js?v=phase140-1"></script>
+  <script src="document-import.js?v=phase140-1"></script>
+  <script src="activite-ui.js?v=phase140-1"></script>
+  <script src="cpet-detail.js?v=phase140-1"></script>
+  <script src="echo-calculs.js?v=phase140-1"></script>
+  <script src="mecanique-aortique.js?v=phase140-1"></script>
+  <script src="projet-etude.js?v=phase140-1"></script>
+  <script src="aide-media.js?v=phase140-1"></script>
+  <script src="installation.js?v=phase140-1"></script>
+  <script src="echo-detail.js?v=phase140-1"></script>
+  <script src="accueil-activite.js?v=phase140-1"></script>
+  <script src="visio-jitsi.js?v=phase140-1"></script>
+  <script src="video-pilotee.js?v=phase140-1"></script>
+  <script src="fiche-apa.js?v=phase140-1"></script>
+  <script src="inactivite.js?v=phase140-1"></script>
+  <script src="bilans-ui.js?v=phase140-1"></script>
+  <script src="etudes-ui.js?v=phase140-1"></script>
+  <script src="ville-hopital.js?v=phase140-1"></script>
+  <script src="qlibres-ui.js?v=phase140-1"></script>
+  <script src="parametres-ui.js?v=phase140-1"></script>
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -6515,8 +6515,101 @@
       : (u.name || '');
   }
 
+  /**
+   * Contrôle permanent de cohérence entre comptes et dossiers.
+   *
+   * Le 7 décembre 2026, deux comptes patients se sont révélés rattachés aux
+   * dossiers MRF-001 et MRF-002 au lieu de MRF-022 et MRF-023. Les deux
+   * patients concernés se sont connectés et ont ouvert le dossier médical
+   * d'une autre personne. L'anomalie existait depuis des semaines : rien,
+   * nulle part, ne confrontait un compte au dossier qu'il ouvre.
+   *
+   * Le serveur refuse désormais un rattachement incohérent à la création.
+   * Ce bandeau couvre l'autre moitié du problème : ce qui est déjà en base,
+   * et ce qui pourrait y entrer par un autre chemin — restauration de
+   * sauvegarde, intervention manuelle. Il se recalcule à chaque affichage.
+   */
+  function bandeauCoherenceComptes() {
+    const zone = $('accountsTableBody');
+    if (!zone || !zone.parentNode) return;
+    const hote = zone.closest('article, section, div.card') || zone.parentNode;
+    let b = document.getElementById('coherenceComptes');
+    if (!b) {
+      b = document.createElement('div');
+      b.id = 'coherenceComptes';
+      b.style.cssText = 'margin:0 0 14px; border-radius:11px; padding:13px 16px; font-size:12.5px; line-height:1.65;';
+      hote.insertBefore(b, hote.firstChild);
+    }
+
+    const dossiers = (window.patients || []);
+    const comptesPatients = (users || []).filter(u => u.role === 'patient');
+    const alertes = [];
+
+    comptesPatients.forEach(u => {
+      if (!u.patientId) {
+        alertes.push('Le compte <strong>' + u.id + '</strong> n\'est rattaché à aucun dossier.');
+        return;
+      }
+      if (dossiers.length && !dossiers.some(p => p.id === u.patientId)) {
+        alertes.push('Le compte <strong>' + u.id + '</strong> désigne le dossier ' +
+                     u.patientId + ', qui n\'existe pas.');
+      }
+      const suffixe = String(u.id).replace(/^u-pat-/, '');
+      if (/^[A-Z]{3}-\d{3}$/.test(suffixe) && suffixe !== u.patientId) {
+        alertes.push('Le compte <strong>' + u.id + '</strong> ouvre le dossier <strong>' +
+                     u.patientId + '</strong> — les deux ne correspondent pas.');
+      }
+    });
+
+    // Deux comptes sur le même dossier : deux personnes y auraient accès.
+    const parDossier = {};
+    comptesPatients.forEach(u => {
+      if (!u.patientId) return;
+      (parDossier[u.patientId] = parDossier[u.patientId] || []).push(u.id);
+    });
+    Object.keys(parDossier).forEach(pid => {
+      if (parDossier[pid].length > 1) {
+        alertes.push('Le dossier <strong>' + pid + '</strong> est ouvert par ' +
+                     parDossier[pid].length + ' comptes : ' + parDossier[pid].join(', ') + '.');
+      }
+    });
+
+    // Dossiers sans compte : le patient ne peut pas se connecter, et il ne le
+    // dit pas toujours. C'est ce qui a mis des semaines à remonter.
+    const sansCompte = dossiers.filter(p =>
+      !p.estEssai && !comptesPatients.some(u => u.patientId === p.id));
+
+    if (!alertes.length && !sansCompte.length) {
+      b.style.background = '#ecfdf5';
+      b.style.border = '1px solid #a7f3d0';
+      b.style.color = '#065f46';
+      b.innerHTML = '✓ <strong>Comptes et dossiers cohérents.</strong> ' +
+        comptesPatients.length + ' compte(s) patient, chacun rattaché à son propre dossier.';
+      return;
+    }
+
+    b.style.background = alertes.length ? '#fef2f2' : '#fffbeb';
+    b.style.border = '1px solid ' + (alertes.length ? '#fecaca' : '#fde68a');
+    b.style.color = alertes.length ? '#991b1b' : '#92400e';
+    b.innerHTML =
+      (alertes.length
+        ? '<strong>⚠ ' + alertes.length + ' incohérence(s) entre comptes et dossiers.</strong>' +
+          '<ul style="margin:7px 0 0; padding-left:19px;">' +
+          alertes.map(a => '<li style="margin-bottom:3px;">' + a + '</li>').join('') + '</ul>' +
+          '<p style="margin:8px 0 0;">Un compte qui désigne le mauvais dossier donne à un patient ' +
+          'l\'accès au dossier médical d\'un autre. À corriger sans attendre.</p>'
+        : '') +
+      (sansCompte.length
+        ? (alertes.length ? '<hr style="border:none; border-top:1px solid currentColor; opacity:.25; margin:11px 0;">' : '') +
+          '<strong>' + sansCompte.length + ' dossier(s) sans compte de connexion :</strong> ' +
+          sansCompte.map(p => p.id).join(', ') +
+          '<p style="margin:6px 0 0;">Ces patients ne peuvent pas se connecter.</p>'
+        : '');
+  }
+
   function renderAccountsTable(filter = '') {
     if (!$('accountsTableBody')) return;
+    try { bandeauCoherenceComptes(); } catch (e) { console.warn('[coherence]', e && e.message); }
     const norm = (filter || '').toLowerCase();
     const roleFilter = $('accountFilterRole') ? $('accountFilterRole').value : '';
     const activeFilter = $('accountFilterActive') ? $('accountFilterActive').value : 'all';

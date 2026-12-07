@@ -131,6 +131,54 @@ router.post('/', requireAuth, requireRole(ROLE.PRINCIPAL_ADMIN, ROLE.INVESTIGATO
       username = await findUniqueUsername(email.split('@')[0].toLowerCase());
     }
 
+    // ============================================================
+    // Le rattachement au dossier n'était vérifié nulle part
+    // ------------------------------------------------------------
+    // `patient_id` était repris tel quel du formulaire et inséré sans aucun
+    // contrôle. Deux comptes se sont ainsi retrouvés rattachés aux dossiers
+    // MRF-001 et MRF-002 au lieu de MRF-022 et MRF-023 : les deux patients
+    // concernés se sont connectés et ont ouvert le dossier médical d'une
+    // autre personne. L'anomalie est restée invisible pendant des semaines,
+    // parce qu'aucun écran ne confrontait le compte au dossier.
+    //
+    // Trois règles désormais tenues ici, au plus près de l'écriture :
+    //   1. un compte patient DOIT désigner un dossier,
+    //   2. ce dossier doit exister,
+    //   3. un dossier ne peut avoir qu'un seul compte — sans quoi deux
+    //      personnes partagent l'accès au même dossier médical.
+    // Et l'inverse : un compte soignant ne porte jamais de dossier.
+    // ============================================================
+    if (role === 'patient') {
+      const pid = String(patient_id || '').trim().toUpperCase();
+      if (!pid) {
+        return res.status(400).json({
+          error: "Un compte patient doit être rattaché à un dossier. Aucun dossier n'a été indiqué."
+        });
+      }
+      const dossier = await query(
+        "SELECT id, civil->>'lastName' AS nom FROM patients WHERE id = $1", [pid]
+      );
+      if (!dossier.rows.length) {
+        return res.status(400).json({
+          error: "Le dossier " + pid + " n'existe pas. Vérifiez le code du patient."
+        });
+      }
+      const deja = await query(
+        'SELECT id, email FROM users WHERE patient_id = $1 LIMIT 1', [pid]
+      );
+      if (deja.rows.length) {
+        return res.status(409).json({
+          error: "Le dossier " + pid + " (" + (dossier.rows[0].nom || '') + ") a déjà un compte : " +
+                 deja.rows[0].id + ". Un dossier ne peut en avoir qu'un seul."
+        });
+      }
+      patient_id = pid;
+    } else if (patient_id) {
+      // Un compte soignant rattaché à un dossier lui donnerait un espace
+      // patient qu'il n'a pas demandé, et fausserait les comptages.
+      patient_id = null;
+    }
+
     // Email unique
     const exists = await query('SELECT id FROM users WHERE lower(email) = lower($1)', [String(email).trim()]);
     if (exists.rows.length) return res.status(409).json({ error: 'Email déjà utilisé' });
