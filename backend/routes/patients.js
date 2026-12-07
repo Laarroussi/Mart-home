@@ -241,6 +241,65 @@ router.patch('/:id', requireAuth, requireRole('principal_admin', 'investigator')
     );
     if (!rows.length) return res.status(404).json({ error: 'Patient introuvable' });
 
+    // ============================================================
+    // L'adresse du dossier doit suivre jusqu'au compte de connexion
+    // ------------------------------------------------------------
+    // L'adresse existe à deux endroits, et ils ne servent pas à la même
+    // chose : `patients.civil.email` est l'adresse de correspondance, et
+    // `users.email` est l'IDENTIFIANT avec lequel le patient se connecte
+    // (voir la route de connexion : elle cherche sur users.email).
+    //
+    // Rien ne les reliait. Corriger l'adresse dans la fiche laissait donc le
+    // compte sur l'ancienne, et le patient restait bloqué dehors — sans que
+    // rien à l'écran ne le signale, puisque la fiche affichait bien la
+    // nouvelle adresse. C'est exactement la panne qu'on a mis du temps à
+    // comprendre côté patient.
+    //
+    // On propage donc, avec deux précautions : ne rien faire si le compte
+    // n'existe pas, et refuser proprement si l'adresse est déjà prise par
+    // un autre compte — sinon la contrainte d'unicité remonterait une
+    // erreur PostgreSQL illisible.
+    // ============================================================
+    let compte = null;
+    const ancienne = ((avant.rows[0].civil || {}).email || '').trim().toLowerCase();
+    const nouvelle = ((rows[0].civil || {}).email || '').trim().toLowerCase();
+
+    if (nouvelle && nouvelle !== ancienne) {
+      const u = await query(
+        'SELECT id, email FROM users WHERE patient_id = $1 ORDER BY created_at LIMIT 1',
+        [req.params.id]
+      );
+      if (u.rows.length) {
+        if (u.rows[0].email.toLowerCase() === nouvelle) {
+          compte = { statut: 'deja', email: nouvelle };
+        } else {
+          const pris = await query(
+            'SELECT id FROM users WHERE lower(email) = $1 AND id <> $2',
+            [nouvelle, u.rows[0].id]
+          );
+          if (pris.rows.length) {
+            compte = {
+              statut: 'occupee', email: nouvelle, ancienne: u.rows[0].email,
+              message: "Cette adresse est déjà l'identifiant d'un autre compte. " +
+                       "Le dossier est enregistré, mais l'identifiant de connexion n'a pas été changé."
+            };
+          } else {
+            await query('UPDATE users SET email = $1 WHERE id = $2', [nouvelle, u.rows[0].id]);
+            compte = {
+              statut: 'modifie', email: nouvelle, ancienne: u.rows[0].email,
+              message: "L'identifiant de connexion du patient est désormais " + nouvelle + "."
+            };
+          }
+        }
+      } else {
+        compte = {
+          statut: 'absent',
+          message: "Ce patient n'a pas de compte de connexion : l'adresse du dossier a été " +
+                   "enregistrée, mais il n'y a aucun identifiant à mettre à jour."
+        };
+      }
+    }
+
     let journalises = [];
     try {
       journalises = await journaliser({
@@ -250,7 +309,7 @@ router.patch('/:id', requireAuth, requireRole('principal_admin', 'investigator')
       });
     } catch (e) { console.warn('[audit] patient :', e.message); }
 
-    res.json({ patient: rows[0], audit: { champs: journalises } });
+    res.json({ patient: rows[0], audit: { champs: journalises }, compte });
   } catch (err) { next(err); }
 });
 

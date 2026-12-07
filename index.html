@@ -36,44 +36,44 @@
   <!-- Repère de version affiché dans la base de données. Il répond d'un
        regard à « cette correction est-elle en ligne ? », question qui nous a
        coûté plusieurs allers-retours. -->
-  <script>window.MARFAN_VERSION = 'v135';</script>
-  <script src="api-client.js?v=phase135-1"></script>
+  <script>window.MARFAN_VERSION = 'v136';</script>
+  <script src="api-client.js?v=phase136-1"></script>
   <!-- Définitions des questionnaires validés (SF-36, GPAQ) + scoring officiel -->
-  <script src="questionnaires-defs.js?v=phase135-1"></script>
+  <script src="questionnaires-defs.js?v=phase136-1"></script>
   <!-- Parseurs d'examens médicaux (CPET XLSX + Onde de pouls CSV) -->
-  <script src="medical-parsers.js?v=phase135-1"></script>
+  <script src="medical-parsers.js?v=phase136-1"></script>
   <!-- Aperçu graphique CPET (v3 : sliders sous chaque graphe, O₂=bleu/CO₂=rouge, plateau rampe, OUES robuste) -->
-  <script src="cpet-graph-preview.js?v=phase135-1"></script>
-  <script src="cpet-analyse.js?v=phase135-1"></script>
+  <script src="cpet-graph-preview.js?v=phase136-1"></script>
+  <script src="cpet-analyse.js?v=phase136-1"></script>
   <!-- Phase 12.1 : Dossier médical structuré (extraction PDF + 8 sections + synthèse) -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-  <script src="pdf-extractor.js?v=phase135-1"></script>
-  <script src="medical-record-ui.js?v=phase135-1"></script>
+  <script src="pdf-extractor.js?v=phase136-1"></script>
+  <script src="medical-record-ui.js?v=phase136-1"></script>
   <!-- Phase 13 : Suivi aortique + Consultations chronologiques -->
-  <script src="aortic-consultations.js?v=phase135-1"></script>
-  <script src="synthese-ui.js?v=phase135-1"></script>
-  <script src="audit-ui.js?v=phase135-1"></script>
-  <script src="entretien-ui.js?v=phase135-1"></script>
-  <script src="activation-ui.js?v=phase135-1"></script>
-  <script src="document-import.js?v=phase135-1"></script>
-  <script src="activite-ui.js?v=phase135-1"></script>
-  <script src="cpet-detail.js?v=phase135-1"></script>
-  <script src="echo-calculs.js?v=phase135-1"></script>
-  <script src="mecanique-aortique.js?v=phase135-1"></script>
-  <script src="projet-etude.js?v=phase135-1"></script>
-  <script src="aide-media.js?v=phase135-1"></script>
-  <script src="installation.js?v=phase135-1"></script>
-  <script src="echo-detail.js?v=phase135-1"></script>
-  <script src="accueil-activite.js?v=phase135-1"></script>
-  <script src="visio-jitsi.js?v=phase135-1"></script>
-  <script src="video-pilotee.js?v=phase135-1"></script>
-  <script src="fiche-apa.js?v=phase135-1"></script>
-  <script src="inactivite.js?v=phase135-1"></script>
-  <script src="bilans-ui.js?v=phase135-1"></script>
-  <script src="etudes-ui.js?v=phase135-1"></script>
-  <script src="ville-hopital.js?v=phase135-1"></script>
-  <script src="qlibres-ui.js?v=phase135-1"></script>
-  <script src="parametres-ui.js?v=phase135-1"></script>
+  <script src="aortic-consultations.js?v=phase136-1"></script>
+  <script src="synthese-ui.js?v=phase136-1"></script>
+  <script src="audit-ui.js?v=phase136-1"></script>
+  <script src="entretien-ui.js?v=phase136-1"></script>
+  <script src="activation-ui.js?v=phase136-1"></script>
+  <script src="document-import.js?v=phase136-1"></script>
+  <script src="activite-ui.js?v=phase136-1"></script>
+  <script src="cpet-detail.js?v=phase136-1"></script>
+  <script src="echo-calculs.js?v=phase136-1"></script>
+  <script src="mecanique-aortique.js?v=phase136-1"></script>
+  <script src="projet-etude.js?v=phase136-1"></script>
+  <script src="aide-media.js?v=phase136-1"></script>
+  <script src="installation.js?v=phase136-1"></script>
+  <script src="echo-detail.js?v=phase136-1"></script>
+  <script src="accueil-activite.js?v=phase136-1"></script>
+  <script src="visio-jitsi.js?v=phase136-1"></script>
+  <script src="video-pilotee.js?v=phase136-1"></script>
+  <script src="fiche-apa.js?v=phase136-1"></script>
+  <script src="inactivite.js?v=phase136-1"></script>
+  <script src="bilans-ui.js?v=phase136-1"></script>
+  <script src="etudes-ui.js?v=phase136-1"></script>
+  <script src="ville-hopital.js?v=phase136-1"></script>
+  <script src="qlibres-ui.js?v=phase136-1"></script>
+  <script src="parametres-ui.js?v=phase136-1"></script>
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -10056,7 +10056,7 @@
             // sait pourquoi il corrige, pas la machine.
             const motif = window._motifModification || { code: 'saisie', texte: null };
             window._motifModification = null;
-            await API.patients.update(code, {
+            const repMaj = await API.patients.update(code, {
               sex: target.sex, age: target.age, gene: target.gene, aorta: target.aorta,
               status: target.status, status_class: target.statusClass, progress: target.progress,
               risk_factor: target.riskFactor, risk_comment: target.riskComment,
@@ -10064,6 +10064,23 @@
               civil: target.civil, medical: target.medical, study: target.study,
               motif_code: motif.code, motif_texte: motif.texte
             });
+
+            // Changer l'adresse du dossier change aussi l'identifiant de
+            // connexion. Le soignant doit le savoir : c'est lui qui le dira
+            // au patient, et sans cette phrase le patient continue d'essayer
+            // l'ancienne adresse.
+            const cpt = repMaj && repMaj.compte;
+            if (cpt && cpt.statut === 'modifie') {
+              window._dernierActivation =
+                '🔑 <strong>Identifiant de connexion mis à jour.</strong><br>' +
+                'Le patient se connecte désormais avec <strong>' + cpt.email + '</strong> ' +
+                '(auparavant ' + cpt.ancienne + '). Son mot de passe est inchangé.';
+            } else if (cpt && cpt.statut === 'occupee') {
+              window._dernierActivation =
+                '⚠ <strong>Identifiant de connexion NON modifié.</strong><br>' + cpt.message;
+            } else if (cpt && cpt.statut === 'absent') {
+              window._dernierActivation = 'ℹ ' + cpt.message;
+            }
           } else {
             const rep = await API.patients.create(target);
             // Phase 14 : résultat de l'envoi du lien d'activation au patient
