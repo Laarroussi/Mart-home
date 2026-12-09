@@ -106,13 +106,34 @@ router.post('/', requireAuth, requireRole(ROLE.PRINCIPAL_ADMIN, ROLE.INVESTIGATO
     let parLien = false;
 
     if (firstName || lastName) {
-      // Nouveau format : auto-génération
-      if (!birth_date) return res.status(400).json({ error: 'birth_date requis (mot de passe initial = date de naissance JJ/MM/AAAA)' });
+      // ============================================================
+      // Sans mot de passe saisi, on envoie un lien — comme l'écran le dit
+      // ------------------------------------------------------------
+      // Cette branche imposait la date de naissance comme mot de passe
+      // initial et n'envoyait AUCUN courriel. Or le formulaire de création
+      // affiche, juste au-dessus du champ : « Laissez ce champ vide :
+      // l'investigateur recevra un lien valable 48 heures ». Le compte était
+      // donc créé, aucun lien n'était produit, et la personne attendait un
+      // courriel qui ne partirait jamais. C'est arrivé au compte de Damien.
+      //
+      // Désormais la règle est la même dans les deux formats de saisie :
+      // un mot de passe explicitement fourni est utilisé tel quel, sinon un
+      // mot de passe aléatoire est posé — il n'est communiqué à personne — et
+      // la personne choisit le sien par le lien reçu.
+      //
+      // La date de naissance n'est plus exigée : elle ne servait qu'à
+      // fabriquer ce mot de passe. Une date de naissance comme mot de passe
+      // d'un compte soignant est par ailleurs devinable par quiconque
+      // connaît la personne.
+      // ============================================================
       if (!name) name = [firstName, lastName].filter(Boolean).join(' ').trim();
       const base = generateUsername(firstName, lastName);
       if (!base) return res.status(400).json({ error: 'firstName et/ou lastName invalides pour générer un username' });
       username = await findUniqueUsername(base);
-      password = formatBirthDateAsPassword(birth_date);  // ex : "25/09/1980"
+      if (!password) {
+        password = crypto.randomBytes(24).toString('base64url');
+        parLien = true;
+      }
       mustChange = true;                                  // changement obligatoire à la 1re connexion
     } else {
       // Ancien format : name + password fournis directement (compat)
